@@ -1,2 +1,3 @@
+// The one-line entry for "One Line: The Fridge at Midnight".
 export const SENTENCE =
-  "The fridge light at midnight is a tiny spotlight, and there I am in my underwear performing hunger for an audience of pickles that has seen this act before and is not tipping.";
+  "I opened the fridge at midnight, the light snapped on like a tiny spotlight, and the cold cut me off before I could lie: you're not hungry, you're bored.";

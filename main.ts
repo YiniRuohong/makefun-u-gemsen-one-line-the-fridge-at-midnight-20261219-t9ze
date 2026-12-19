@@ -1,28 +1,29 @@
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import { pathToFileURL } from "node:url";
 
-import { count, tag } from "./log.ts";
 import { SENTENCE } from "./sentence.ts";
 
-export function validateEntry(text: string): string {
-  if (text.length < 1 || text.length > 199) {
-    throw new Error(`entry must be 1-199 characters, got ${text.length}`);
-  }
-  if (text !== text.trimEnd()) {
-    throw new Error("entry must not end with whitespace");
-  }
-  return text;
+export type Verdict = { ok: boolean; reason: string };
+
+export function validate(text: string): Verdict {
+  if (text.length < 1) return { ok: false, reason: "empty" };
+  if (text.length > 199) return { ok: false, reason: "too long" };
+  if (text !== text.trimEnd()) return { ok: false, reason: "trailing whitespace" };
+  return { ok: true, reason: "ok" };
 }
 
-async function run(): Promise<void> {
-  const outputPath = process.env.MAKEFUN_OUTPUT ?? "/output/entry.txt";
-  const sentence = validateEntry(SENTENCE);
-  await mkdir(dirname(outputPath), { recursive: true });
-  await writeFile(outputPath, `${sentence}\n`, "utf8");
-  console.log(`${tag("makefun")} wrote ${count(sentence.length)} to ${outputPath}`);
+function main(): void {
+  const output = process.env.MAKEFUN_OUTPUT ?? "/output/entry.txt";
+  const verdict = validate(SENTENCE);
+  if (!verdict.ok) {
+    throw new Error(`invalid entry: ${verdict.reason}`);
+  }
+  mkdirSync(dirname(output), { recursive: true });
+  writeFileSync(output, `${SENTENCE}\n`, "utf8");
+  console.log(`wrote ${SENTENCE.length} characters to ${output}`);
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
-  await run();
+  main();
 }
